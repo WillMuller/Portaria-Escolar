@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Portaria Escolar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #eef1f7;
+        --bg-grad: radial-gradient(1100px 500px at 85% -10%, rgba(37, 99, 235, .14), transparent 60%),
+                   radial-gradient(900px 480px at -10% 0%, rgba(245, 158, 11, .10), transparent 55%);
+        --surface: #ffffff;
+        --surface-2: #f4f6fb;
+        --ink: #131a2a;
+        --ink-soft: #4b5872;
+        --ink-faint: #8492ad;
+        --line: #dde3ef;
+        --brand: #1d4ed8;
+        --brand-2: #2563eb;
+        --brand-ink: #ffffff;
+        --amber: #d97706;
+        --amber-bg: #fef3c7;
+        --green: #15803d;
+        --green-bg: #dcfce7;
+        --red: #b91c1c;
+        --red-bg: #fee2e2;
+        --cam-bg: #0b1220;
+        --cam-line: rgba(96, 165, 250, .55);
+        --shadow: 0 10px 30px rgba(19, 26, 42, .08), 0 2px 6px rgba(19, 26, 42, .05);
+        --radius: 20px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a0f1c;
+          --bg-grad: radial-gradient(1100px 500px at 85% -10%, rgba(37, 99, 235, .22), transparent 60%),
+                     radial-gradient(900px 480px at -10% 0%, rgba(245, 158, 11, .10), transparent 55%);
+          --surface: #121a2e;
+          --surface-2: #182238;
+          --ink: #eef2fb;
+          --ink-soft: #a7b3cc;
+          --ink-faint: #6d7c9c;
+          --line: #24304d;
+          --brand: #3b82f6;
+          --brand-2: #2563eb;
+          --amber: #fbbf24;
+          --amber-bg: rgba(245, 158, 11, .16);
+          --green: #4ade80;
+          --green-bg: rgba(34, 197, 94, .16);
+          --red: #f87171;
+          --red-bg: rgba(239, 68, 68, .16);
+          --cam-bg: #05080f;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .35), 0 2px 6px rgba(0, 0, 0, .3);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg-grad), var(--bg);
+        color: var(--ink);
+        line-height: 1.45;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; }
+
+      /* ---------- Topo ---------- */
+      .topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+      .topo h1 { font-size: clamp(1.5rem, 4.5vw, 2.1rem); margin: 0; font-weight: 800; letter-spacing: -.02em; }
+      .topo p { margin: 4px 0 0; color: var(--ink-soft); font-size: .95rem; max-width: 52ch; }
+      .turno {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+        padding: 8px 14px; font-weight: 700; font-size: .85rem; box-shadow: var(--shadow);
+      }
+      .turno .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--green-bg); }
+      .turno time { font-family: "JetBrains Mono", monospace; color: var(--ink-soft); font-weight: 700; }
+
+      /* ---------- Layout principal ---------- */
+      .grid-main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr); gap: 16px; align-items: start; }
+      .grid-main > *, .grid-bottom > * { min-width: 0; }
+      @media (max-width: 860px) { .grid-main { grid-template-columns: minmax(0, 1fr); } }
+
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px;
+        min-width: 0;
+      }
+      .card h2 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 800; letter-spacing: -.01em; }
+      .card .sub { color: var(--ink-soft); font-size: .86rem; margin: 0 0 14px; }
+
+      /* ---------- Câmera ---------- */
+      .camera {
+        position: relative; border-radius: 16px; overflow: hidden; width: 100%;
+        background: var(--cam-bg); aspect-ratio: 16 / 9.4; min-height: 292px;
+        display: flex; align-items: stretch;
+      }
+      .camera::before {
+        content: ""; position: absolute; inset: 0;
+        background:
+          linear-gradient(rgba(96,165,250,.07) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(96,165,250,.07) 1px, transparent 1px);
+        background-size: 44px 44px;
+      }
+      .camera::after {
+        content: ""; position: absolute; left: 0; right: 0; height: 64px; top: -70px;
+        background: linear-gradient(180deg, transparent, rgba(59, 130, 246, .28), transparent);
+        animation: scan 3.6s ease-in-out infinite;
+      }
+      @keyframes scan { 0%, 100% { top: -70px; } 50% { top: 100%; } }
+      @media (prefers-reduced-motion: reduce) { .camera::after { animation: none; display: none; } }
+      .corner { position: absolute; width: 26px; height: 26px; border: 3px solid var(--cam-line); z-index: 3; }
+      .corner.tl { top: 12px; left: 12px; border-right: 0; border-bottom: 0; border-radius: 8px 0 0 0; }
+      .corner.tr { top: 12px; right: 12px; border-left: 0; border-bottom: 0; border-radius: 0 8px 0 0; }
+      .corner.bl { bottom: 12px; left: 12px; border-right: 0; border-top: 0; border-radius: 0 0 0 8px; }
+      .corner.br { bottom: 12px; right: 12px; border-left: 0; border-top: 0; border-radius: 0 0 8px 0; }
+      .cam-top {
+        position: absolute; top: 12px; left: 50px; right: 50px; z-index: 4;
+        display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        color: #dbeafe; font-size: .78rem; font-weight: 700; letter-spacing: .04em;
+      }
+      .rec { display: inline-flex; align-items: center; gap: 6px; }
+      .rec i { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; display: inline-block; animation: blink 1.4s steps(2) infinite; }
+      @keyframes blink { 50% { opacity: .25; } }
+      @media (prefers-reduced-motion: reduce) { .rec i { animation: none; } }
+      .cam-clock { font-family: "JetBrains Mono", monospace; }
+
+      .deteccao {
+        position: relative; z-index: 2; margin: auto; width: 92%; max-width: 430px; min-width: 0;
+        background: rgba(8, 13, 26, .82); border: 1px solid rgba(147, 197, 253, .35);
+        border-radius: 16px; padding: 16px; color: #eaf1ff; backdrop-filter: blur(4px);
+        text-align: center;
+      }
+      .deteccao .avatar {
+        width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 1.25rem; color: #fff;
+        border: 2px solid rgba(255,255,255,.5);
+      }
+      .deteccao .nome { font-size: 1.2rem; font-weight: 800; margin: 0; }
+      .deteccao .detalhe { color: #a9bde0; font-size: .88rem; margin: 2px 0 10px; }
+      .badges { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+      .badge {
+        display: inline-flex; align-items: center; gap: 6px; border-radius: 999px;
+        padding: 5px 12px; font-size: .8rem; font-weight: 800;
+      }
+      .badge.ok { background: rgba(34,197,94,.2); color: #4ade80; border: 1px solid rgba(74,222,128,.5); }
+      .badge.espera { background: rgba(245,158,11,.18); color: #fbbf24; border: 1px solid rgba(251,191,36,.5); }
+      .badge.dir { background: rgba(59,130,246,.2); color: #93c5fd; border: 1px solid rgba(147,197,253,.45); }
+      .deteccao .hora { margin-top: 10px; font-family: "JetBrains Mono", monospace; font-size: .8rem; color: #8fa8cf; }
+      .deteccao.vazia .nome { color: #a9bde0; font-size: 1rem; }
+      /* ---------- Controles ---------- */
+      .controles { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+      button {
+        font: inherit; cursor: pointer; border-radius: 12px; border: 1px solid var(--line);
+        background: var(--surface-2); color: var(--ink); font-weight: 700; font-size: .9rem;
+        padding: 9px 16px; min-height: 44px; transition: transform .08s ease, background .15s ease;
+      }
+      button:active { transform: scale(.97); }
+      button.primary { background: linear-gradient(135deg, var(--brand-2), var(--brand)); color: var(--brand-ink); border-color: transparent; }
+      button.amber { background: var(--amber-bg); color: var(--amber); border-color: transparent; }
+      button.danger { background: var(--red-bg); color: var(--red); border-color: transparent; }
+      button:disabled { opacity: .45; cursor: not-allowed; }
+      .switch-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: .9rem; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
+      .switch-row input[type="checkbox"] {
+        -webkit-appearance: none; appearance: none; flex: none;
+        width: 52px; height: 30px; min-height: 30px; margin: 0; border-radius: 999px;
+        background: var(--line); position: relative; cursor: pointer; transition: background .2s;
+      }
+      .switch-row input[type="checkbox"]::after {
+        content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px;
+        border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); transition: left .2s;
+      }
+      .switch-row input[type="checkbox"]:checked { background: var(--brand); }
+      .switch-row input[type="checkbox"]:checked::after { left: 25px; }
+      .switch-row input[type="checkbox"]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+      .acoes-visitante { display: none; gap: 10px; margin-top: 12px; }
+      .acoes-visitante.ativo { display: flex; flex-wrap: wrap; }
+
+      /* ---------- Contadores ---------- */
+      .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .stat {
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px;
+      }
+      .stat .rotulo { font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); }
+      .stat .valor { font-size: 2rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin-top: 2px; }
+      .stat.destaque { grid-column: 1 / -1; background: linear-gradient(135deg, var(--brand-2), var(--brand)); border-color: transparent; color: #fff; }
+      .stat.destaque .rotulo { color: rgba(255,255,255,.75); }
+      .stat.destaque .valor { font-size: 2.9rem; }
+      .stat .nota { font-size: .8rem; color: var(--ink-soft); }
+      .stat.destaque .nota { color: rgba(255,255,255,.85); }
+
+      .mini-bars { margin-top: 16px; }
+      .mini-bars h3 { font-size: .85rem; margin: 0 0 10px; font-weight: 800; color: var(--ink-soft); }
+      .bar-row { display: grid; grid-template-columns: 92px 1fr 34px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: .85rem; font-weight: 600; }
+      .bar-track { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+      .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brand-2), #38bdf8); transition: width .5s ease; }
+      .bar-row .n { font-family: "JetBrains Mono", monospace; text-align: right; color: var(--ink-soft); }
+
+      /* ---------- Seções inferiores ---------- */
+      .grid-bottom { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 16px; margin-top: 16px; align-items: start; }
+      @media (max-width: 860px) { .grid-bottom { grid-template-columns: minmax(0, 1fr); } }
+
+      .log { list-style: none; margin: 0; padding: 0; max-height: 430px; overflow: auto; }
+      .log li {
+        display: flex; align-items: center; gap: 12px; padding: 10px 4px;
+        border-bottom: 1px solid var(--line);
+      }
+      .log li:last-child { border-bottom: 0; }
+      .log .avatar, .pessoa .avatar {
+        width: 40px; height: 40px; border-radius: 50%; flex: none;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: .85rem; color: #fff;
+      }
+      .log .quem { flex: 1; min-width: 0; overflow: hidden; }
+      .log .quem b { display: block; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .log .quem span { font-size: .8rem; color: var(--ink-faint); }
+      .log time { font-family: "JetBrains Mono", monospace; font-size: .8rem; color: var(--ink-soft); }
+      .tag { font-size: .72rem; font-weight: 800; border-radius: 999px; padding: 3px 9px; white-space: nowrap; flex: none; }
+      @media (max-width: 480px) {
+        .log li { flex-wrap: wrap; }
+        .log .quem { flex: 1 1 calc(100% - 52px); }
+        .log .tag { margin-left: 52px; }
+        .cam-top { left: 46px; right: 46px; font-size: .68rem; }
+        .cam-top > span:nth-child(2) { display: none; }
+      }
+      .tag.in { background: var(--green-bg); color: var(--green); }
+      .tag.out { background: var(--red-bg); color: var(--red); }
+      .tag.vis { background: var(--amber-bg); color: var(--amber); }
+      .tag.man { background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--line); }
+
+      /* ---------- Cadastro ---------- */
+      .busca { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+      .busca input[type="search"] {
+        flex: 1 1 180px; font: inherit; padding: 9px 14px; border-radius: 12px;
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); min-height: 44px;
+      }
+      .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+      .chip {
+        border-radius: 999px; padding: 7px 14px; font-size: .83rem; font-weight: 700; min-height: 38px;
+        background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-soft);
+      }
+      .chip.ativo { background: var(--brand); color: #fff; border-color: transparent; }
+      .pessoas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      .pessoa {
+        display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+        border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+      }
+      .pessoa .quem { flex: 1; min-width: 0; overflow: hidden; }
+      .pessoa .quem b { display: block; font-size: .93rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pessoa .quem span { font-size: .8rem; color: var(--ink-faint); }
+      .presenca { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+      .presenca i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+      .presenca.dentro { color: var(--green); } .presenca.dentro i { background: var(--green); }
+      .presenca.fora { color: var(--ink-faint); } .presenca.fora i { background: var(--ink-faint); }
+      .vazio { color: var(--ink-faint); font-size: .9rem; padding: 14px 4px; }
+
+      details.form-box { margin-top: 16px; border: 1px dashed var(--line); border-radius: 14px; padding: 4px 14px 14px; }
+      details.form-box summary { cursor: pointer; font-weight: 800; font-size: .92rem; padding: 10px 0; min-height: 44px; display: flex; align-items: center; }
+      .form-grid { display: grid; gap: 10px; }
+      .form-grid label { font-size: .82rem; font-weight: 700; color: var(--ink-soft); display: grid; gap: 5px; }
+      .form-grid input, .form-grid select {
+        font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line);
+        background: var(--surface-2); color: var(--ink); min-height: 44px; width: 100%;
+      }
+
+      .resumo-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+      .resumo-lista li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; font-size: .9rem; }
+      .resumo-lista b { font-family: "JetBrains Mono", monospace; }
+
+      .aviso-demo {
+        margin-top: 16px; font-size: .83rem; color: var(--ink-soft);
+        background: var(--amber-bg); border-radius: 14px; padding: 12px 14px;
+      }
+      .aviso-demo b { color: var(--amber); }
+
+      .toast {
+        position: fixed; left: 50%; bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 18px);
+        transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
+        background: var(--ink); color: var(--bg); font-weight: 700; font-size: .9rem;
+        padding: 12px 18px; border-radius: 999px; box-shadow: var(--shadow);
+        transition: opacity .25s ease, transform .25s ease; z-index: 50; max-width: 92vw; text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topo">
+        <div>
+          <h1>Portaria Escolar</h1>
+          <p>Controle de acesso da Escola Horizonte: a câmera da catraca reconhece quem está cadastrado, conta entradas e saídas e mostra quem está dentro da escola agora.</p>
+        </div>
+        <div class="turno"><span class="dot"></span> Portaria aberta · <time id="relogio">--:--</time></div>
+      </header>
+
+      <div class="grid-main">
+        <!-- Câmera + catraca -->
+        <section class="card" aria-label="Câmera da catraca">
+          <h2>Câmera da catraca 01</h2>
+          <p class="sub">Reconhecimento de perfil em tempo real na entrada principal.</p>
+
+          <div class="camera" id="camera">
+            <span class="corner tl"></span><span class="corner tr"></span>
+            <span class="corner bl"></span><span class="corner br"></span>
+            <div class="cam-top">
+              <span class="rec"><i></i> AO VIVO</span>
+              <span>ENTRADA PRINCIPAL</span>
+              <span class="cam-clock" id="camClock">--:--:--</span>
+            </div>
+            <div class="deteccao vazia" id="deteccao">
+              <p class="nome">Aguardando passagem…</p>
+              <p class="detalhe">Aproxime-se da catraca para ser reconhecido.</p>
+            </div>
+          </div>
+
+          <div class="acoes-visitante" id="acoesVisitante">
+            <button class="primary" id="btnLiberarVisitante" type="button">Liberar entrada do visitante</button>
+            <button class="danger" id="btnRecusarVisitante" type="button">Recusar entrada</button>
+          </div>
+
+          <div class="controles">
+            <button class="primary" id="btnEntrada" type="button">Simular entrada</button>
+            <button id="btnSaida" type="button">Simular saída</button>
+            <button class="amber" id="btnVisitante" type="button">Visitante chegou</button>
+            <button id="btnCatraca" type="button">Liberar catraca (manual)</button>
+          </div>
+
+          <label class="switch-row">
+            <input type="checkbox" id="autoSim" />
+            Simulação automática de passagens
+          </label>
+        </section>
+
+        <!-- Contadores -->
+        <section class="card" aria-label="Contadores do dia">
+          <h2>Contagem de pessoas</h2>
+          <p class="sub">Atualiza a cada passagem registrada na catraca.</p>
+          <div class="stats">
+            <div class="stat destaque">
+              <div class="rotulo">Dentro da escola agora</div>
+              <div class="valor" id="statDentro">0</div>
+              <div class="nota" id="statDentroNota">—</div>
+            </div>
+            <div class="stat">
+              <div class="rotulo">Entradas hoje</div>
+              <div class="valor" id="statEntradas">0</div>
+            </div>
+            <div class="stat">
+              <div class="rotulo">Saídas hoje</div>
+              <div class="valor" id="statSaidas">0</div>
+            </div>
+            <div class="stat">
+              <div class="rotulo">Visitantes hoje</div>
+              <div class="valor" id="statVisitantes">0</div>
+            </div>
+            <div class="stat">
+              <div class="rotulo">Passagens no total</div>
+              <div class="valor" id="statTotal">0</div>
+            </div>
+          </div>
+
+          <div class="mini-bars">
+            <h3>Quem está dentro, por grupo</h3>
+            <div class="bar-row"><span>Alunos</span><div class="bar-track"><div class="bar-fill" id="barAlunos" style="width:0%"></div></div><span class="n" id="nAlunos">0</span></div>
+            <div class="bar-row"><span>Professores</span><div class="bar-track"><div class="bar-fill" id="barProfessores" style="width:0%"></div></div><span class="n" id="nProfessores">0</span></div>
+            <div class="bar-row"><span>Funcionários</span><div class="bar-track"><div class="bar-fill" id="barFuncionarios" style="width:0%"></div></div><span class="n" id="nFuncionarios">0</span></div>
+            <div class="bar-row"><span>Visitantes</span><div class="bar-track"><div class="bar-fill" id="barVisitantes" style="width:0%"></div></div><span class="n" id="nVisitantes">0</span></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="grid-bottom">
+        <!-- Registro do dia -->
+        <section class="card" aria-label="Registro do dia">
+          <h2>Registro do dia</h2>
+          <p class="sub">Todas as passagens pela catraca, da mais recente para a mais antiga.</p>
+          <ul class="log" id="log"></ul>
+        </section>
+
+        <div>
+          <!-- Cadastro -->
+          <section class="card" aria-label="Pessoas cadastradas">
+            <h2>Pessoas cadastradas</h2>
+            <p class="sub">Quem tem perfil cadastrado é reconhecido pela câmera e liberado na hora.</p>
+            <div class="busca">
+              <input type="search" id="busca" placeholder="Buscar por nome, turma ou setor…" aria-label="Buscar pessoa cadastrada" />
+            </div>
+            <div class="chips" id="chips">
+              <button class="chip ativo" type="button" data-filtro="todos">Todos</button>
+              <button class="chip" type="button" data-filtro="Aluno">Alunos</button>
+              <button class="chip" type="button" data-filtro="Professor">Professores</button>
+              <button class="chip" type="button" data-filtro="Funcionário">Funcionários</button>
+            </div>
+            <ul class="pessoas" id="pessoas"></ul>
+
+            <details class="form-box">
+              <summary>+ Cadastrar nova pessoa</summary>
+              <form class="form-grid" id="formCadastro">
+                <label>Nome completo
+                  <input type="text" id="fNome" required placeholder="Ex.: Marina Duarte" />
+                </label>
+                <label>Tipo
+                  <select id="fTipo">
+                    <option value="Aluno">Aluno</option>
+                    <option value="Professor">Professor</option>
+                    <option value="Funcionário">Funcionário</option>
+                  </select>
+                </label>
+                <label>Turma ou setor
+                  <input type="text" id="fDetalhe" required placeholder="Ex.: 7º B, Matemática, Secretaria…" />
+                </label>
+                <button class="primary" type="submit">Cadastrar perfil</button>
+              </form>
+            </details>
+          </section>
+
+          <!-- Resumo -->
+          <section class="card" style="margin-top:16px" aria-label="Resumo do dia">
+            <h2>Resumo do dia</h2>
+            <p class="sub">Fechamento rápido para a secretaria.</p>
+            <ul class="resumo-lista">
+              <li><span>Horário de pico de entrada</span><b>07h00 – 07h15</b></li>
+              <li><span>Cadastrados na escola</span><b id="resumoCadastrados">0</b></li>
+              <li><span>Presentes agora</span><b id="resumoPresentes">0</b></li>
+              <li><span>Visitantes recebidos</span><b id="resumoVisitantes">0</b></li>
+              <li><span>Liberações manuais do porteiro</span><b id="resumoManuais">0</b></li>
+            </ul>
+            <div class="aviso-demo">
+              <b>Demonstração:</b> a câmera e o reconhecimento facial são simulados nesta tela, com pessoas fictícias. Numa escola de verdade, o mesmo painel se liga a uma câmera com reconhecimento e à catraca física.
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var CORES = ["#2563eb", "#7c3aed", "#db2777", "#059669", "#d97706", "#0891b2", "#dc2626", "#4f46e5", "#0d9488", "#9333ea", "#ea580c", "#65a30d"];
+
+        var pessoas = [
+          { id: 1,  nome: "Ana Beatriz Lima",    tipo: "Aluno",      detalhe: "6º ano A",        dentro: true  },
+          { id: 2,  nome: "Pedro Henrique Santos", tipo: "Aluno",    detalhe: "7º ano B",        dentro: true  },
+          { id: 3,  nome: "Maria Clara Oliveira", tipo: "Aluno",     detalhe: "8º ano A",        dentro: true  },
+          { id: 4,  nome: "Lucas Ferreira",       tipo: "Aluno",     detalhe: "9º ano C",        dentro: false },
+          { id: 5,  nome: "Júlia Almeida",        tipo: "Aluno",     detalhe: "6º ano B",        dentro: true  },
+          { id: 6,  nome: "Gabriel Costa",        tipo: "Aluno",     detalhe: "5º ano A",        dentro: true  },
+          { id: 7,  nome: "Ricardo Mendes",       tipo: "Professor", detalhe: "Matemática",      dentro: true  },
+          { id: 8,  nome: "Fernanda Rocha",       tipo: "Professor", detalhe: "Português",       dentro: true  },
+          { id: 9,  nome: "André Souza",          tipo: "Professor", detalhe: "Educação Física", dentro: false },
+          { id: 10, nome: "Marta Silva",          tipo: "Funcionário", detalhe: "Cozinha",       dentro: true  },
+          { id: 11, nome: "José Carlos Prado",    tipo: "Funcionário", detalhe: "Manutenção",    dentro: true  },
+          { id: 12, nome: "Camila Duarte",        tipo: "Funcionário", detalhe: "Secretaria",    dentro: true  }
+        ];
+
+        var log = [
+          { hora: "06:58", nome: "Marta Silva",           detalhe: "Funcionário · Cozinha",    dir: "in",  tipo: "cad" },
+          { hora: "07:01", nome: "Ricardo Mendes",        detalhe: "Professor · Matemática",   dir: "in",  tipo: "cad" },
+          { hora: "07:03", nome: "Camila Duarte",         detalhe: "Funcionário · Secretaria", dir: "in",  tipo: "cad" },
+          { hora: "07:05", nome: "Ana Beatriz Lima",      detalhe: "Aluno · 6º ano A",         dir: "in",  tipo: "cad" },
+          { hora: "07:06", nome: "Pedro Henrique Santos", detalhe: "Aluno · 7º ano B",         dir: "in",  tipo: "cad" },
+          { hora: "07:08", nome: "Maria Clara Oliveira",  detalhe: "Aluno · 8º ano A",         dir: "in",  tipo: "cad" },
+          { hora: "07:09", nome: "Fernanda Rocha",        detalhe: "Professor · Português",    dir: "in",  tipo: "cad" },
+          { hora: "07:11", nome: "Júlia Almeida",         detalhe: "Aluno · 6º ano B",         dir: "in",  tipo: "cad" },
+          { hora: "07:12", nome: "Gabriel Costa",         detalhe: "Aluno · 5º ano A",         dir: "in",  tipo: "cad" },
+          { hora: "07:14", nome: "José Carlos Prado",     detalhe: "Funcionário · Manutenção", dir: "in",  tipo: "cad" },
+          { hora: "07:20", nome: "Lucas Ferreira",        detalhe: "Aluno · 9º ano C",         dir: "in",  tipo: "cad" },
+          { hora: "07:22", nome: "André Souza",           detalhe: "Professor · Educação Física", dir: "in", tipo: "cad" },
+          { hora: "08:15", nome: "Visitante — Roberto Nunes", detalhe: "Entrega de material",  dir: "in",  tipo: "vis" },
+          { hora: "08:47", nome: "Visitante — Roberto Nunes", detalhe: "Entrega de material",  dir: "out", tipo: "vis" },
+          { hora: "09:30", nome: "Lucas Ferreira",        detalhe: "Aluno · 9º ano C",         dir: "out", tipo: "cad" },
+          { hora: "10:05", nome: "André Souza",           detalhe: "Professor · Educação Física", dir: "out", tipo: "cad" },
+          { hora: "10:40", nome: "Visitante — Paula Freitas", detalhe: "Reunião com a coordenação", dir: "in", tipo: "vis" }
+        ];
+
+        var visitantesDentro = 1; // Paula Freitas ainda está dentro
+        var visitantesHoje = 2;
+        var manuais = 0;
+        var proximoId = 13;
+        var visitantePendente = null;
+        var filtroAtual = "todos";
+        var timerAuto = null;
+
+        var NOMES_VISITANTES = [
+          { nome: "Visitante — Sônia Ribeiro", detalhe: "Responsável de aluno" },
+          { nome: "Visitante — Carlos Mota", detalhe: "Prestador de serviço" },
+          { nome: "Visitante — Helena Prado", detalhe: "Entrevista na secretaria" },
+          { nome: "Visitante — Fábio Nunes", detalhe: "Entrega de encomenda" }
+        ];
+
+        function $(id) { return document.getElementById(id); }
+        function iniciais(nome) {
+          var limpo = nome.replace("Visitante — ", "");
+          var partes = limpo.split(" ").filter(Boolean);
+          return (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : "")).toUpperCase();
+        }
+        function corDe(nome) {
+          var s = 0; for (var i = 0; i < nome.length; i++) s += nome.charCodeAt(i);
+          return CORES[s % CORES.length];
+        }
+        function agora() {
+          var d = new Date();
+          return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+        }
+        function toast(msg) {
+          var t = $("toast"); t.textContent = msg; t.classList.add("show");
+          clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("show"); }, 2600);
+        }
+
+        function contadores() {
+          var dentro = pessoas.filter(function (p) { return p.dentro; }).length + visitantesDentro;
+          var entradas = log.filter(function (e) { return e.dir === "in"; }).length;
+          var saidas = log.filter(function (e) { return e.dir === "out"; }).length;
+          $("statDentro").textContent = dentro;
+          $("statEntradas").textContent = entradas;
+          $("statSaidas").textContent = saidas;
+          $("statVisitantes").textContent = visitantesHoje;
+          $("statTotal").textContent = log.length;
+          var alunos = pessoas.filter(function (p) { return p.dentro && p.tipo === "Aluno"; }).length;
+          var profs = pessoas.filter(function (p) { return p.dentro && p.tipo === "Professor"; }).length;
+          var funcs = pessoas.filter(function (p) { return p.dentro && p.tipo === "Funcionário"; }).length;
+          $("statDentroNota").textContent = alunos + " alunos · " + profs + " professores · " + funcs + " funcionários · " + visitantesDentro + " visitante(s)";
+          var max = Math.max(alunos, profs, funcs, visitantesDentro, 1);
+          $("barAlunos").style.width = (alunos / max * 100) + "%"; $("nAlunos").textContent = alunos;
+          $("barProfessores").style.width = (profs / max * 100) + "%"; $("nProfessores").textContent = profs;
+          $("barFuncionarios").style.width = (funcs / max * 100) + "%"; $("nFuncionarios").textContent = funcs;
+          $("barVisitantes").style.width = (visitantesDentro / max * 100) + "%"; $("nVisitantes").textContent = visitantesDentro;
+          $("resumoCadastrados").textContent = pessoas.length;
+          $("resumoPresentes").textContent = dentro;
+          $("resumoVisitantes").textContent = visitantesHoje;
+          $("resumoManuais").textContent = manuais;
+        }
+
+        function renderLog() {
+          var ul = $("log"); ul.innerHTML = "";
+          log.slice().reverse().forEach(function (e) {
+            var li = document.createElement("li");
+            var tag, rotulo;
+            if (e.tipo === "man") { tag = "man"; rotulo = "Manual"; }
+            else if (e.dir === "in") { tag = e.tipo === "vis" ? "vis" : "in"; rotulo = e.tipo === "vis" ? "Visitante · Entrada" : "Entrada"; }
+            else { tag = e.tipo === "vis" ? "vis" : "out"; rotulo = e.tipo === "vis" ? "Visitante · Saída" : "Saída"; }
+            li.innerHTML =
+              '<span class="avatar" style="background:' + corDe(e.nome) + '">' + iniciais(e.nome) + '</span>' +
+              '<span class="quem"><b></b><span></span></span>' +
+              '<span class="tag ' + tag + '">' + rotulo + '</span>' +
+              '<time>' + e.hora + '</time>';
+            li.querySelector("b").textContent = e.nome;
+            li.querySelector(".quem span").textContent = e.detalhe;
+            ul.appendChild(li);
+          });
+        }
+
+        function renderPessoas() {
+          var termo = $("busca").value.trim().toLowerCase();
+          var ul = $("pessoas"); ul.innerHTML = "";
+          var lista = pessoas.filter(function (p) {
+            var okFiltro = filtroAtual === "todos" || p.tipo === filtroAtual;
+            var texto = (p.nome + " " + p.detalhe + " " + p.tipo).toLowerCase();
+            return okFiltro && (!termo || texto.indexOf(termo) !== -1);
+          });
+          if (!lista.length) {
+            var vazio = document.createElement("li");
+            vazio.className = "vazio"; vazio.textContent = "Nenhuma pessoa encontrada com essa busca.";
+            ul.appendChild(vazio); return;
+          }
+          lista.forEach(function (p) {
+            var li = document.createElement("li");
+            li.className = "pessoa";
+            li.innerHTML =
+              '<span class="avatar" style="background:' + corDe(p.nome) + '">' + iniciais(p.nome) + '</span>' +
+              '<span class="quem"><b></b><span></span></span>' +
+              '<span class="presenca ' + (p.dentro ? "dentro" : "fora") + '"><i></i>' + (p.dentro ? "Dentro" : "Fora") + '</span>';
+            li.querySelector("b").textContent = p.nome;
+            li.querySelector(".quem span").textContent = p.tipo + " · " + p.detalhe;
+            ul.appendChild(li);
+          });
+        }
+
+        function mostrarDeteccao(nome, detalhe, dir, cadastrado) {
+          var box = $("deteccao");
+          box.classList.remove("vazia");
+          var badgeDir = dir === "in" ? "Entrada liberada" : "Saída registrada";
+          var badgePerfil = cadastrado
+            ? '<span class="badge ok">✓ Perfil cadastrado</span>'
+            : '<span class="badge espera">Não cadastrado — visitante</span>';
+          box.innerHTML =
+            '<div class="avatar" style="background:' + corDe(nome) + '">' + iniciais(nome) + '</div>' +
+            '<p class="nome"></p><p class="detalhe"></p>' +
+            '<div class="badges">' + badgePerfil + '<span class="badge dir">' + (dir === "in" ? "→ " : "← ") + badgeDir + '</span></div>' +
+            '<div class="hora">Detectado às ' + agora() + ' · Catraca 01</div>';
+          box.querySelector(".nome").textContent = nome.replace("Visitante — ", "");
+          box.querySelector(".detalhe").textContent = detalhe;
+        }
+
+        function registrar(nome, detalhe, dir, tipo) {
+          log.push({ hora: agora(), nome: nome, detalhe: detalhe, dir: dir, tipo: tipo });
+          contadores(); renderLog(); renderPessoas();
+        }
+
+        function passagemCadastrado(forcarDir) {
+          var candidatos = pessoas.filter(function (p) { return forcarDir ? (forcarDir === "in" ? !p.dentro : p.dentro) : true; });
+          if (!candidatos.length) {
+            toast(forcarDir === "in" ? "Todo mundo cadastrado já está dentro." : "Não há ninguém cadastrado dentro para sair.");
+            return;
+          }
+          var p = candidatos[Math.floor(Math.random() * candidatos.length)];
+          var dir = forcarDir || (p.dentro ? "out" : "in");
+          p.dentro = dir === "in";
+          mostrarDeteccao(p.nome, p.tipo + " · " + p.detalhe, dir, true);
+          registrar(p.nome, p.tipo + " · " + p.detalhe, dir, "cad");
+        }
+
+        function visitanteChegou() {
+          if (visitantePendente) { toast("Já há um visitante aguardando na catraca."); return; }
+          var v = NOMES_VISITANTES[Math.floor(Math.random() * NOMES_VISITANTES.length)];
+          visitantePendente = v;
+          mostrarDeteccao(v.nome, v.detalhe, "in", false);
+          $("acoesVisitante").classList.add("ativo");
+          toast("Visitante sem cadastro aguardando liberação.");
+        }
+
+        $("btnEntrada").addEventListener("click", function () { passagemCadastrado("in"); });
+        $("btnSaida").addEventListener("click", function () { passagemCadastrado("out"); });
+        $("btnVisitante").addEventListener("click", visitanteChegou);
+
+        $("btnLiberarVisitante").addEventListener("click", function () {
+          if (!visitantePendente) return;
+          visitantesHoje++; visitantesDentro++;
+          registrar(visitantePendente.nome, visitantePendente.detalhe, "in", "vis");
+          mostrarDeteccao(visitantePendente.nome, visitantePendente.detalhe + " · entrada autorizada pelo porteiro", "in", false);
+          visitantePendente = null;
+          $("acoesVisitante").classList.remove("ativo");
+          toast("Visitante liberado e contado na entrada.");
+        });
+        $("btnRecusarVisitante").addEventListener("click", function () {
+          if (!visitantePendente) return;
+          toast("Entrada do visitante recusada.");
+          visitantePendente = null;
+          $("acoesVisitante").classList.remove("ativo");
+          $("deteccao").classList.add("vazia");
+          $("deteccao").innerHTML = '<p class="nome">Aguardando passagem…</p><p class="detalhe">Aproxime-se da catraca para ser reconhecido.</p>';
+        });
+
+        $("btnCatraca").addEventListener("click", function () {
+          manuais++;
+          log.push({ hora: agora(), nome: "Liberação manual", detalhe: "Catraca aberta pelo porteiro", dir: "in", tipo: "man" });
+          contadores(); renderLog();
+          toast("Catraca liberada manualmente pelo porteiro.");
+        });
+
+        $("autoSim").addEventListener("change", function (e) {
+          if (e.target.checked) {
+            toast("Simulação automática ligada.");
+            timerAuto = setInterval(function () {
+              if (visitantePendente) return;
+              var r = Math.random();
+              if (r < 0.72) passagemCadastrado(null);
+              else if (r < 0.86) visitanteChegou();
+              else if (visitantesDentro > 0) {
+                visitantesDentro--;
+                registrar("Visitante — Paula Freitas", "Reunião com a coordenação", "out", "vis");
+                mostrarDeteccao("Visitante — Paula Freitas", "Reunião com a coordenação", "out", false);
+              }
+            }, 6000);
+          } else {
+            clearInterval(timerAuto); timerAuto = null;
+            toast("Simulação automática desligada.");
+          }
+        });
+
+        $("busca").addEventListener("input", renderPessoas);
+        $("chips").addEventListener("click", function (e) {
+          var btn = e.target.closest(".chip"); if (!btn) return;
+          filtroAtual = btn.getAttribute("data-filtro");
+          Array.prototype.forEach.call($("chips").children, function (c) { c.classList.toggle("ativo", c === btn); });
+          renderPessoas();
+        });
+
+        $("formCadastro").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var nome = $("fNome").value.trim();
+          var detalhe = $("fDetalhe").value.trim();
+          if (!nome || !detalhe) return;
+          pessoas.push({ id: proximoId++, nome: nome, tipo: $("fTipo").value, detalhe: detalhe, dentro: false });
+          e.target.reset();
+          contadores(); renderPessoas();
+          toast(nome + " cadastrado(a). Na próxima passagem, a câmera reconhece o perfil.");
+        });
+
+        function relogio() {
+          var d = new Date();
+          var hh = ("0" + d.getHours()).slice(-2), mm = ("0" + d.getMinutes()).slice(-2), ss = ("0" + d.getSeconds()).slice(-2);
+          $("relogio").textContent = hh + ":" + mm;
+          $("camClock").textContent = hh + ":" + mm + ":" + ss;
+        }
+        setInterval(relogio, 1000); relogio();
+
+        contadores(); renderLog(); renderPessoas();
+      })();
+    </script>
+  </body>
+</html>
