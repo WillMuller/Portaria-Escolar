@@ -424,6 +424,59 @@
             </details>
           </section>
 
+
+          <!-- Aviso aos responsáveis (novo) -->
+          <section class="card" style="margin-top:16px" aria-label="Aviso aos responsáveis">
+            <h2>📩 Aviso aos responsáveis</h2>
+            <p class="sub">Quando o aluno passa na catraca, a família recebe um aviso de entrada ou saída. <b>Simulação:</b> nada é enviado de verdade nesta demonstração.</p>
+            <div style="display:grid;gap:10px">
+              <label style="display:grid;gap:4px;font-weight:700;font-size:.9rem">Aluno(a) (fictício)
+                <select id="pe-aviso-aluno" style="padding:10px;border-radius:10px;border:1px solid #bfdbfe;background:#eff6ff;color:#1e3a8a">
+                  <option value="Ana Clara Souza|7º B|Mãe — Juliana Souza">Ana Clara Souza · 7º B</option>
+                  <option value="Pedro Henrique Lima|5º A|Pai — Marcos Lima">Pedro Henrique Lima · 5º A</option>
+                  <option value="Maria Eduarda Alves|9º C|Mãe — Fernanda Alves">Maria Eduarda Alves · 9º C</option>
+                </select>
+              </label>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+                <span style="font-weight:700;font-size:.9rem">Evento:</span>
+                <button type="button" id="pe-aviso-entrada" aria-pressed="true" style="border:1px solid #2563eb;background:#2563eb;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer">Entrada</button>
+                <button type="button" id="pe-aviso-saida" aria-pressed="false" style="border:1px solid #2563eb;background:#fff;color:#1d4ed8;border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer">Saída</button>
+                <label style="font-weight:700;font-size:.9rem">Canal
+                  <select id="pe-aviso-canal" style="padding:8px;border-radius:10px;border:1px solid #bfdbfe;background:#eff6ff;color:#1e3a8a">
+                    <option>WhatsApp</option><option>App da escola</option><option>SMS</option>
+                  </select>
+                </label>
+              </div>
+              <button type="button" id="pe-aviso-enviar" style="border:0;background:#1d4ed8;color:#fff;border-radius:12px;padding:12px;font-weight:800;cursor:pointer">Simular passagem e avisar responsável</button>
+              <ul id="pe-aviso-lista" style="list-style:none;margin:0;padding:0;display:grid;gap:8px"></ul>
+              <p id="pe-aviso-vazio" style="margin:0;color:#64748b;font-size:.9rem">Nenhum aviso simulado ainda. Toque no botão para ver como a família receberia.</p>
+            </div>
+          </section>
+          <script>
+          (function(){
+            var evento="entrada";
+            var lista=document.getElementById("pe-aviso-lista"), vazio=document.getElementById("pe-aviso-vazio");
+            function setEvento(e){evento=e;
+              var a=document.getElementById("pe-aviso-entrada"),b=document.getElementById("pe-aviso-saida");
+              a.setAttribute("aria-pressed",e==="entrada");b.setAttribute("aria-pressed",e==="saida");
+              a.style.background=e==="entrada"?"#2563eb":"#fff";a.style.color=e==="entrada"?"#fff":"#1d4ed8";
+              b.style.background=e==="saida"?"#2563eb":"#fff";b.style.color=e==="saida"?"#fff":"#1d4ed8";}
+            document.getElementById("pe-aviso-entrada").addEventListener("click",function(){setEvento("entrada");});
+            document.getElementById("pe-aviso-saida").addEventListener("click",function(){setEvento("saida");});
+            document.getElementById("pe-aviso-enviar").addEventListener("click",function(){
+              var p=document.getElementById("pe-aviso-aluno").value.split("|");
+              var canal=document.getElementById("pe-aviso-canal").value;
+              var agora=new Date(), hh=("0"+agora.getHours()).slice(-2)+":"+("0"+agora.getMinutes()).slice(-2);
+              var li=document.createElement("li");
+              li.style.cssText="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px;color:#1e3a8a;font-size:.92rem";
+              li.innerHTML="<b>"+(evento==="entrada"?"✅ Entrada":"👋 Saída")+" · "+hh+"</b><br>"
+                +"“Olá! <b>"+p[0]+"</b> ("+p[1]+") "+(evento==="entrada"?"chegou à escola":"saiu da escola")+" às "+hh+".”<br>"
+                +"<span style='color:#475569'>Para: "+p[2]+" · via "+canal+" · <b>simulado — nada foi enviado</b></span>";
+              lista.prepend(li); vazio.style.display="none";
+            });
+          })();
+          </script>
+
           <!-- Resumo -->
           <section class="card" style="margin-top:16px" aria-label="Resumo do dia">
             <h2>Resumo do dia</h2>
