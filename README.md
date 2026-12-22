@@ -23,6 +23,22 @@ Controle de acesso escolar por câmera: a catraca conta quem entra e sai, reconh
 - **Aviso aos responsáveis** — quando o aluno passa na catraca, a família recebe um aviso de entrada ou saída (simulado nesta demonstração: nada é enviado de verdade).
 - **Simulação automática** — modo que simula passagens na catraca para testar o sistema.
 
+## Módulos
+
+- **Portaria e câmera** — painel da câmera da portaria, com reconhecimento simulado de quem está cadastrado.
+- **Alunos e funcionários** — cadastro e lista de pessoas da escola, com busca e filtros.
+- **Visitantes** — registro de quem não é cadastrado, aguardando liberação ou recusa do porteiro.
+- **Catraca** — controle de entrada e saída, com registro de quem passou e quando, além de liberação manual.
+- **Avisos aos responsáveis** — aviso simulado para a família quando o aluno entra ou sai da escola.
+
+## Como rodar a demo
+
+O jeito mais rápido é abrir a [demo ao vivo](https://willmuller.github.io/Portaria-Escolar/) no celular ou no computador — não precisa instalar nada.
+
+Para rodar localmente, baixe ou clone este repositório e abra o arquivo `index.html` no navegador. Também não precisa instalar nada.
+
+Use os botões de simulação para ver o sistema funcionando: simular entrada de cadastrado, chegada de visitante e liberação manual da catraca.
+
 ## Como usar
 
 O jeito mais rápido é abrir a [demo ao vivo](https://willmuller.github.io/Portaria-Escolar/) no celular ou no computador — não precisa instalar nada.
